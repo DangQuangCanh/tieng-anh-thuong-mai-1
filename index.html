@@ -4285,13 +4285,11 @@ function renderQuizTab(u) {
               <button type="button" class="btn btn-sm ${hasNote ? "btn-primary" : ""}" onclick="toggleListeningNote('${noteKey}', this)">
                 ${hasNote ? `📝 Ghi chú bài nghe (${noteWords} từ)` : "📝 Ghi chú nội dung bài nghe"}
               </button>
+              <a class="btn btn-sm" href="${escAttr(task.audioUrl)}" target="_blank" rel="noopener">▶️ Mở audio trực tiếp</a>
               <a class="btn btn-sm" href="${escAttr(task.audioUrl)}" download="${escAttr(task.audioFile || "listening.mp3")}" target="_blank" rel="noopener">⬇ Tải file MP3 (${escAttr(task.audioFile || "audio.mp3")})</a>
             </div>
           </div>
-          <audio controls preload="none" style="width:100%; margin-top:4px;">
-            ${task.audioFile ? `<source src="audio/${escAttr(task.audioFile)}" type="audio/mpeg" />` : ""}
-            <source src="${escAttr(task.audioUrl)}" type="audio/mpeg" />
-          </audio>
+          <audio controls playsinline preload="metadata" style="width:100%; margin-top:4px;" src="${escAttr(location.protocol === "file:" && task.audioFile ? `audio/${task.audioFile}` : task.audioUrl)}" data-fallback="${escAttr(location.protocol === "file:" ? task.audioUrl : (task.audioFile ? `audio/${task.audioFile}` : ""))}" onerror="if(!this.dataset.retried && this.dataset.fallback){this.dataset.retried='1';this.src=this.dataset.fallback;this.load();}"></audio>
           <div id="ltrans-wrap-${noteKey}" style="display:${hasCustomTr ? "block" : "none"}; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
               <span style="font-size:12.5px; font-weight:700; color:var(--primary);">📄 Nội dung bài nghe dạng văn bản (Transcript & Dịch tiếng Việt):</span>
