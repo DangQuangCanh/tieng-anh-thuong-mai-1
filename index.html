@@ -2842,6 +2842,14 @@ function escAttr(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+  
+
+  
+function escJsArg(str) {
+  return escAttr(JSON.stringify(String(str ?? "")));
+}
+
+
 
 function attachInlineSpeak(htmlStr) {
   return htmlStr.replace(/<i>(.*?)<\/i>/g, (match, inner) => {
@@ -2932,7 +2940,7 @@ function renderVocabTab(u) {
       <button class="btn" onclick="moveCard(-1, ${list.length})">← Trước</button>
       <button class="btn" data-speak="${escAttr(cur.w)}" onclick="speakFromBtn(this)">🔊 Nghe từ</button>
       <button class="btn" data-speak="${escAttr(cur.ex)}" onclick="speakFromBtn(this)">🔊 Nghe câu ví dụ</button>
-      <button class="btn ${isKnown ? "btn-success" : ""}" onclick="toggleKnown(${u.week}, '${cur.w.replace(/'/g, "\\'")}')">
+      <button class="btn ${isKnown ? "btn-success" : ""}" onclick="toggleKnown(${u.week}, ${escJsArg(cur.w)})">
         ${isKnown ? "✓ Đã thuộc" : "☆ Đánh dấu đã thuộc"}
       </button>
       <button class="btn" onclick="moveCard(1, ${list.length})">Tiếp →</button>
@@ -2965,7 +2973,7 @@ function renderVocabTab(u) {
                 </td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-sm" data-speak="${escAttr(v.w)}" onclick="speakFromBtn(this)" title="Nghe từ">🔊</button>
-                  <button class="btn btn-sm ${k ? "btn-success" : ""}" onclick="toggleKnown(${u.week}, '${v.w.replace(/'/g, "\\'")}')">${k ? "✓" : "○"}</button>
+                  <button class="btn btn-sm ${k ? "btn-success" : ""}" onclick="toggleKnown(${u.week}, ${escJsArg(v.w)})">${k ? "✓" : "○"}</button>
                 </td>
               </tr>
             `;
@@ -4199,7 +4207,7 @@ function renderQuizTab(u) {
             <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Gợi ý: ${item.hint}</div>
             <div class="quiz-fill-row">
               <input type="text" id="fill-${u.week}-${idx}" placeholder="Nhập đáp án..." />
-              <button class="btn btn-primary btn-sm" onclick="checkFill(${u.week}, ${idx}, '${item.ans}')">Kiểm tra</button>
+              <button class="btn btn-primary btn-sm" onclick="checkFill(${u.week}, ${idx}, ${escJsArg(item.ans || "")})">Kiểm tra</button>
             </div>
             <div class="feedback" id="fb-${u.week}-${idx}"></div>
           </div>
@@ -4209,7 +4217,7 @@ function renderQuizTab(u) {
           <div class="quiz-item">
             <div><b>Câu ${idx + 1} (Trắc nghiệm):</b> ${item.q}</div>
             ${item.opts.map((opt, oIdx) => `
-              <button class="quiz-opt" id="opt-${u.week}-${idx}-${oIdx}" onclick="checkMcq(${u.week}, ${idx}, ${oIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}')">
+              <button class="quiz-opt" id="opt-${u.week}-${idx}-${oIdx}" onclick="checkMcq(${u.week}, ${idx}, ${oIdx}, ${item.ans}, ${escJsArg(item.exp || "")})">
                 ${String.fromCharCode(65 + oIdx)}. ${opt}
               </button>
             `).join("")}
@@ -4241,7 +4249,7 @@ function renderQuizTab(u) {
           <div style="margin-bottom:12px; padding:10px 12px; background:var(--surface-2); border-radius:10px; border:1px dashed var(--primary);">
             <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">📦 KHUNG TỪ GỢI Ý (WORD BANK) — Chạm vào ô trống rồi chạm từ để điền:</div>
             <div class="chunk-list" style="margin:0;">
-              ${words.map(w => `<button type="button" class="chunk-chip phrase" onclick="fillWordFromBank('${escAttr(w).replace(/'/g, "\\'")}')">${escAttr(w)}</button>`).join("")}
+              ${words.map(w => `<button type="button" class="chunk-chip phrase" onclick="fillWordFromBank(${escJsArg(w)})">${escAttr(w)}</button>`).join("")}
             </div>
           </div>
         `;
@@ -4362,23 +4370,24 @@ function renderQuizTab(u) {
             ${item.hint ? `<div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Gợi ý: ${item.hint}</div>` : ""}
             <div class="quiz-fill-row">
               <input type="text" id="lfill-${uid}" onfocus="trackLmsFocus(this)" placeholder="Nhập đáp án..." />
-              <button class="btn btn-primary btn-sm" onclick="checkLmsFill('${uid}', '${escAttr(item.ans).replace(/'/g, "\\'")}')">Kiểm tra</button>
-              <button class="btn btn-sm" onclick="revealLmsAns('${uid}', '${escAttr(item.ans).replace(/'/g, "\\'")}', '${escAttr(item.hint || "").replace(/'/g, "\\'")}')">👁️ Đáp án</button>
+              <button class="btn btn-primary btn-sm" onclick="checkLmsFill('${uid}', ${escJsArg(item.ans || "")})">Kiểm tra</button>
+              <button class="btn btn-sm" onclick="revealLmsAns('${uid}', ${escJsArg(item.ans || "")}, ${escJsArg(item.hint || "")})">👁️ Đáp án</button>
             </div>
             <div class="feedback" id="lfb-${uid}"></div>
           </div>
         `;
       } else {
+        const ansVal = (item.ans === null || item.ans === undefined) ? "null" : item.ans;
         html += `
           <div class="quiz-item">
             <div><b>Câu ${iIdx + 1}/${task.items.length}:</b> ${item.q}</div>
             ${item.opts.map((opt, oIdx) => `
-              <button class="quiz-opt" id="lopt-${uid}-${oIdx}" onclick="checkLmsMcq('${uid}', ${oIdx}, ${item.ans}, ${item.opts.length}, '${escAttr(item.exp || "").replace(/'/g, "\\'")}')">
+              <button class="quiz-opt" id="lopt-${uid}-${oIdx}" onclick="checkLmsMcq('${uid}', ${oIdx}, ${ansVal}, ${item.opts.length}, ${escJsArg(item.exp || "")})">
                 ${String.fromCharCode(65 + oIdx)}. ${opt}
               </button>
             `).join("")}
             <div style="margin-top:8px;">
-              <button class="btn btn-sm" onclick="revealLmsMcq('${uid}', ${item.ans}, ${item.opts.length}, '${escAttr(item.exp || "").replace(/'/g, "\\'")}')">👁️ Đáp án</button>
+              <button class="btn btn-sm" onclick="revealLmsMcq('${uid}', ${ansVal}, ${item.opts.length}, ${escJsArg(item.exp || "")})">👁️ Đáp án</button>
             </div>
             <div class="feedback" id="lfb-${uid}"></div>
           </div>
